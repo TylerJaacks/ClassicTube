@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>entry</key>
+	<dict>
+		<key>cell</key>
+		<string>PSLinkCell</string>
+		<key>label</key>
+		<string>ClassicTube</string>
+		<key>icon</key>
+		<string>ClassicTube.png</string>
+	</dict>
+	<key>title</key>
+	<string>ClassicTube</string>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>YouTube app</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Enabled</string>
+			<key>key</key>
+			<string>Enabled</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.classictube.prefs</string>
+			<key>PostNotification</key>
+			<string>com.classictube.prefs/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Server</string>
+			<key>footerText</key>
+			<string>The address and port of your ClassicTube server, for example 192.168.1.20:8080. Quit and reopen YouTube after changing it.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSEditTextCell</string>
+			<key>label</key>
+			<string>Server</string>
+			<key>key</key>
+			<string>Server</string>
+			<key>placeholder</key>
+			<string>192.168.1.20:8080</string>
+			<key>defaults</key>
+			<string>com.classictube.prefs</string>
+			<key>autoCaps</key>
+			<string>None</string>
+			<key>noAutoCorrect</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>com.classictube.prefs/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Signing in creates an account on your server the first time you use a name. That password is sent to your server, not to Google; use one you do not use anywhere else.</string>
+		</dict>
+	</array>
+</dict>
+</plist>

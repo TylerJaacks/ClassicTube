@@ -1,0 +1,9 @@
+Package: com.classictube.tweak
+Name: ClassicTube
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Makes the built-in YouTube app work again through a ClassicTube server. Set the server address in Settings > ClassicTube.
+Maintainer: ClassicTube
+Author: ClassicTube
+Section: Tweaks
+Depends: mobilesubstrate, preferenceloader, firmware (>= 3.1)

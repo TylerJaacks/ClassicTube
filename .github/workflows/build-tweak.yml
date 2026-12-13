@@ -1,0 +1,83 @@
+name: Build tweak
+
+# Builds the ClassicTube .deb on every push and pull request. Pushing a tag
+# like v1.0.0 also publishes a GitHub release with the package attached.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install ldid
+        run: brew install ldid
+
+      - name: Install Theos
+        run: |
+          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+          git clone --quiet --recursive --depth 1 --shallow-submodules \
+            https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+
+      - name: Get and patch the iOS 9.3 SDK
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse \
+            https://github.com/theos/sdks.git "$RUNNER_TEMP/sdks"
+          git -C "$RUNNER_TEMP/sdks" sparse-checkout set iPhoneOS9.3.sdk
+          tweak/tools/setup-sdk.sh "$RUNNER_TEMP/sdks/iPhoneOS9.3.sdk"
+
+      - name: Build the package
+        working-directory: tweak
+        run: make package FINALPACKAGE=1
+
+      - name: Check the package
+        working-directory: tweak
+        run: |
+          deb=$(ls packages/*.deb)
+          echo "Built $deb"
+          mkdir -p "$RUNNER_TEMP/deb" && cd "$RUNNER_TEMP/deb"
+          ar x "$GITHUB_WORKSPACE/tweak/$deb" && tar -xzf data.tar.gz
+          lipo -info Library/MobileSubstrate/DynamicLibraries/ClassicTube.dylib | grep -q armv7
+          test -f Library/PreferenceLoader/Preferences/ClassicTube.plist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: classictube-tweak
+          path: tweak/packages/*.deb
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag matches the package version
+        run: |
+          version=$(sed -n 's/^Version: //p' tweak/control)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME doesn't match Version: $version in tweak/control" >&2
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: classictube-tweak
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.deb --title "ClassicTube $GITHUB_REF_NAME" --generate-notes

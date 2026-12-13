@@ -1,0 +1,14 @@
+# Secrets and local state
+server/classictube.env
+server/data/
+
+# Build output and tools
+server/.venv/
+__pycache__/
+*.pyc
+tweak/.theos/
+tweak/.sdk/
+tweak/packages/
+
+# macOS
+.DS_Store

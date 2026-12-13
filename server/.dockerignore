@@ -1,0 +1,9 @@
+# Keep secrets, local state and build leftovers out of the image.
+classictube.env
+data/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Dockerfile
+.dockerignore
