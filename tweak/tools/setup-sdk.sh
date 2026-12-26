@@ -26,4 +26,15 @@ if ! grep -q ' _memset,' "$TBD"; then
         perl -0pi -e 's/symbols:(\s*)\[ /symbols:$1\[ _bzero, _memcmp, _memcpy, _memmove, _memset, /' "$TBD"
     fi
 fi
+# libSystem re-exports libraries that have no stub in this SDK (liblaunch).
+# Xcode 27's linker only warns about that; ld-classic, which Xcode 15-26 use
+# for armv7, stops with "file not found: /usr/lib/system/liblaunch.dylib".
+# Drop every re-export that has no stub.
+LIBSYSTEM="$DEST/usr/lib/libSystem.B.tbd"
+for lib in $(grep -o '/usr/lib/system/[A-Za-z0-9_.]*\.dylib' "$LIBSYSTEM" | sort -u); do
+    if [ ! -e "$DEST${lib%.dylib}.tbd" ]; then
+        LIB="$lib" perl -0pi -e 's/\Q$ENV{LIB}\E,\s*//; s/,\s*\Q$ENV{LIB}\E//' "$LIBSYSTEM"
+        echo "Removed missing re-export $lib"
+    fi
+done
 echo "Patched SDK ready at $DEST"
