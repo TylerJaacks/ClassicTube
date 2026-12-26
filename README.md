@@ -52,7 +52,9 @@ Keep yt-dlp up to date (`.venv/bin/pip install -U yt-dlp`): when YouTube changes
 
 ### Running with Docker
 
-The image in `server/Dockerfile` includes Python, Node.js and yt-dlp. From the repository folder, build it:
+The image in `server/Dockerfile` includes Python, Node.js and yt-dlp. Every push to `main` that changes the server publishes it as `ghcr.io/tylerjaacks/classictube:latest` (for Intel and ARM computers) with the workflow in `.github/workflows/build-server.yml`. To use that image, put its name in place of `classictube` at the end of the `docker run` command below and skip the build.
+
+To build it yourself, from the repository folder:
 
 ```bash
 docker build -t classictube server
@@ -138,7 +140,7 @@ YouTube no longer offers 720p as a single MP4 file. With `--hd`, the server offe
 
 ## Building and installing the tweak
 
-Every push to GitHub builds the package with the workflow in `.github/workflows/build-tweak.yml`: download it from the run's **Artifacts**. Pushing a tag that matches the version in `tweak/control`, such as `v1.0.0`, also publishes a release with the package attached.
+Every push to GitHub builds the package with the workflow in `.github/workflows/build-tweak.yml`: download it from the run's **Artifacts**. A push to `main` also publishes a release with the package attached, named after the version in `tweak/control` (such as `v1.0.0`). Each version is released once: raise `Version:` to publish the next one.
 
 To build it yourself, you need [Theos](https://theos.dev), the iOS 9.3 SDK and Xcode on a Mac. The tweak is built for armv7.
 
